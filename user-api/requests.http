@@ -12,10 +12,10 @@ Host: localhost:8080
 Content-Type: application/json
 
 {
-    "email": "batata@potato.com",
+    "email": "batata2@potato.com",
     "password": "1234RT56",
-    "handle": "papas",
-    "name": "Kartofel",
+    "handle": "papas2",
+    "name": "Kartofel1",
     "roles": [
         "ROLE_USER"
     ],

@@ -3,6 +3,8 @@ package com.example.demo.domain;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.example.demo.repository.TypeRepository;
+import com.example.demo.repository.entity.Type;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.validation.annotation.Validated;
@@ -28,17 +30,20 @@ public class UserBusiness {
         new BCryptPasswordEncoder();
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final TypeRepository typeRepository;
     private final Set<String> defaultRoles;
 
     public UserBusiness(
         UserRepository userRepository,
         RoleRepository roleRepository,
+        TypeRepository typeRepository,
         @Value("${app.user.default.roles}")
         Set<String> defaultRoles
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.defaultRoles = defaultRoles;
+        this.typeRepository = typeRepository;
     }
     
     // cadastrar usuário é um use case (é uma feature)
@@ -86,6 +91,14 @@ public class UserBusiness {
 
         if (roles.isEmpty()) {
             throw new IllegalArgumentException("O usuário deve ter pelo menos um papel");
+        }
+
+        if (newUser.types() != null && !newUser.types().isEmpty()) {
+            Set<Type> types = typeRepository.findByNameIn(newUser.types());
+            if (types.size() != newUser.types().size()) {
+                throw new IllegalArgumentException("Alguns tipos não existem");
+            }
+            user.setTypes(types);
         }
 
         user.setRoles(roles);

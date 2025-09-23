@@ -34,7 +34,8 @@ public record NewUserDTO(
         String password,
         String company,
         Profile.AccountType type,
-        List<String> roles
+        List<String> roles,
+        List<String> types
 )  {
 
 }
