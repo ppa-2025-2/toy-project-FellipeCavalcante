@@ -4,6 +4,7 @@ import com.example.demo.controller.dto.TicketCreateDTO;
 import com.example.demo.controller.dto.TicketUpdateDTO;
 import com.example.demo.controller.dto.UserIdDTO;
 import com.example.demo.domain.Ticket;
+import com.example.demo.domain.enums.TicketStatus;
 import com.example.demo.mapper.TicketMapper;
 import com.example.demo.repository.TicketRepository;
 import com.example.demo.service.TicketService;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v2/ticket")
+@RequestMapping("/api/v1/ticket")
 public class TicketController {
     private final TicketService service;
     private final TicketMapper mapper;
@@ -36,15 +37,15 @@ public class TicketController {
     }
 
     @PatchMapping("/get-ticket/{ticket_id}")
-    public ResponseEntity<Ticket> getService(@PathVariable Long ticket_id, @RequestBody UserIdDTO user_id) {
-        var ticketToGet = service.technicalGetService(ticket_id, user_id.user_id());
+    public ResponseEntity<Ticket> assignService(@PathVariable Long ticket_id, @RequestBody UserIdDTO user_id) {
+        var ticketToGet = service.technicalAssignService(ticket_id, user_id.user_id());
 
         return ResponseEntity.status(HttpStatus.OK).body(ticketToGet);
     }
 
     @PatchMapping("/update/{ticket_id}")
     public ResponseEntity<Ticket> update(@PathVariable Long ticket_id, @RequestBody TicketUpdateDTO dto) {
-        var ticketToUpdate = service.updateStatus(ticket_id, dto.status(), dto.user_id());
+        var ticketToUpdate = service.updateStatus(ticket_id, TicketStatus.parse(dto.status()), dto.user_id());
         return ResponseEntity.ok(ticketToUpdate);
     }
 

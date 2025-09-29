@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface TicketMapper {
 
-    @Mapping(target = "receiver", ignore = true)
+    @Mapping(target = "assignee", ignore = true)
     @Mapping(target = "creator", expression = "java(fromId(dto.creatorId()))")
     @Mapping(target = "status", expression = "java(com.example.demo.domain.enums.TicketStatus.valueOf(dto.status()))")
     Ticket toEntity(TicketCreateDTO dto);

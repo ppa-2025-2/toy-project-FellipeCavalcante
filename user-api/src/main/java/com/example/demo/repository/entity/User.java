@@ -48,7 +48,7 @@ public class User {
     @JoinTable(
             name = "users_types",
             joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "type_id") // corrigido: era "tpye_id"
+            inverseJoinColumns = @JoinColumn(name = "type_id")
     )
     private Set<Type> types = new HashSet<>();
 
@@ -72,4 +72,10 @@ public class User {
 
     public Set<Type> getTypes() { return types; }
     public void setTypes(Set<Type> types) { this.types = types; }
+
+    public boolean isNotTecnico() {
+       return getTypes().stream()
+                .noneMatch(type -> type.getName().equalsIgnoreCase("TYPE_TECNICO"));
+
+    }
 }

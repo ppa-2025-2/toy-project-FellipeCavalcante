@@ -12,6 +12,6 @@ VALUES ('ROLE_USER'),
 ;
 
 INSERT INTO types (name)
-VALUES ('ROLE_VIEWER'),
-       ('ROLE_TECNICO')
+VALUES ('TYPE_VIEWER'),
+       ('TYPE_TECNICO')
 ;

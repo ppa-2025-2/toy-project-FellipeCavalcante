@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS ticket
 (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     creator_id  INT          NOT NULL,
-    receiver_id INT,
+    assignee_id INT,
     object      VARCHAR(100) NOT NULL,
     action      VARCHAR(100) NOT NULL,
     details     VARCHAR(100) NOT NULL,
@@ -59,5 +59,5 @@ CREATE TABLE IF NOT EXISTS ticket
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (creator_id) REFERENCES users (id),
-    FOREIGN KEY (receiver_id) REFERENCES users (id)
+    FOREIGN KEY (assignee_id) REFERENCES users (id)
 )

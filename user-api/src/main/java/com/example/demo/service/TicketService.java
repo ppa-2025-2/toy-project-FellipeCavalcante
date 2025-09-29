@@ -25,30 +25,30 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
-    public Ticket technicalGetService(Long ticket_id, Integer user) {
+    public Ticket technicalAssignService(Long ticket_id, Integer user) {
         var ticket = ticketRepository.findById(ticket_id)
                 .orElseThrow(() -> new NoSuchElementException("Ticket não encontrado com id: " + ticket_id));
 
         var technicalUser = userRepository.findById(user)
                 .orElseThrow(() -> new NoSuchElementException("Usuário não encontrado com id: " + user));
 
-        boolean isTecnico = technicalUser.getTypes().stream()
-                .anyMatch(type -> type.getName().equalsIgnoreCase("ROLE_TECNICO"));
+        System.out.println("TIPO DO USUARIO " + technicalUser.getTypes());
 
-        if (!isTecnico) {
+
+
+        if (technicalUser.isNotTecnico()) {
             throw new IllegalArgumentException("Usuário não é técnico");
         }
 
-        ticket.setReceiver(technicalUser);
+        ticket.setAssignee(technicalUser);
         ticket.setStatus(TicketStatus.ANDAMENTO);
 
         return ticketRepository.saveAndFlush(ticket);
     }
 
-    public Ticket updateStatus(long id, String status, Integer user_id) {
-        status = status.toUpperCase();
+    public Ticket updateStatus(long id, TicketStatus status, Integer user_id) {
 
-        if (!status.equals("CONCLUIDO") && !status.equals("CANCELADO")) {
+        if (!Ticket.TERMINAL_STATES.contains(status)) {
             throw new IllegalArgumentException("Status inválido");
         }
 
@@ -56,17 +56,16 @@ public class TicketService {
                 () -> new IllegalArgumentException("Usuário não encontrado")
         );
 
-        boolean isTecnico = user.getTypes().stream()
-                .anyMatch(type -> type.getName().equalsIgnoreCase("ROLE_TECNICO"));
+        System.out.println("TIPO DO USUARIO " + user.getTypes());
 
-        if (!isTecnico) {
+
+        if (user.isNotTecnico()) {
             throw new IllegalArgumentException("Usuário não é técnico");
         }
 
         var ticket = findById(id);
 
-        TicketStatus ticketStatus = TicketStatus.valueOf(status);
-        ticket.setStatus(ticketStatus);
+        ticket.setStatus(status);
 
         return ticketRepository.saveAndFlush(ticket);
     }

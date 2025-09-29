@@ -5,10 +5,15 @@ import com.example.demo.repository.entity.User;
 import jakarta.persistence.*;
 
 import java.sql.Timestamp;
+import java.util.EnumSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "ticket")
 public class Ticket {
+
+    public static Set<TicketStatus> TERMINAL_STATES = EnumSet.of(TicketStatus.CONCLUIDO, TicketStatus.CANCELADO);
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -30,8 +35,8 @@ public class Ticket {
     private User creator;
 
     @ManyToOne(optional = true)
-    @JoinColumn(name = "receiver_id")
-    private User receiver;
+    @JoinColumn(name = "assignee_id")
+    private User assignee;
 
     public User getCreator() {
         return creator;
@@ -41,12 +46,12 @@ public class Ticket {
         this.creator = creator;
     }
 
-    public User getReceiver() {
-        return receiver;
+    public User getAssignee() {
+        return assignee;
     }
 
-    public void setReceiver(User receiver) {
-        this.receiver = receiver;
+    public void setAssignee(User assignee) {
+        this.assignee = assignee;
     }
 
     public long getId() {
