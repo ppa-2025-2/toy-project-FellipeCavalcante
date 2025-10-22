@@ -1,7 +1,7 @@
 package com.example.demo.controller;
 
 import com.example.demo.controller.dto.NewIslandDTO;
-import com.example.demo.domain.IslandService;
+import com.example.demo.application.IslandApplicationService;
 import com.example.demo.repository.entity.Island;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,15 +11,15 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/island")
 public class IslandController {
-    private final IslandService  islandService;
+    private final IslandApplicationService islandApplicationService;
 
-    public IslandController(IslandService islandService) {
-        this.islandService = islandService;
+    public IslandController(IslandApplicationService islandApplicationService) {
+        this.islandApplicationService = islandApplicationService;
     }
 
     @PostMapping("/create")
     public ResponseEntity<Island> create(@Valid @RequestBody NewIslandDTO dto) {
-        var response = islandService.create(dto);
+        var response = islandApplicationService.create(dto);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -27,7 +27,7 @@ public class IslandController {
     @PostMapping("/workstation/{userId}")
     public ResponseEntity<Void> workstation(@Valid @PathVariable Integer userId) {
 
-        islandService.alocarWorkstationDisponivel(userId);
+        islandApplicationService.alocarWorkstationDisponivel(userId);
 
         return ResponseEntity.noContent().build();
     }
