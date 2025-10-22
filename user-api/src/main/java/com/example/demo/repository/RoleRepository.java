@@ -14,5 +14,5 @@ public interface RoleRepository extends ListCrudRepository<Role, Integer> {
     Set<Role> findByNameIn(Collection<String> names);
 
     boolean existsByName(String name);
-    
+
 }

@@ -20,7 +20,7 @@ public class Profile {
         PROFESSIONAL,
         ENTERPRISE
     }
-    
+
     @Id
     private Integer id;
 
@@ -76,5 +76,5 @@ public class Profile {
         this.user = user;
     }
 
-    
+
 }

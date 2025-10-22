@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import java.util.List;
 
+import com.example.demo.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,20 +14,18 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.controller.dto.NewUserDTO;
-import com.example.demo.domain.UserBusiness;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.domain.UserService;
 import com.example.demo.repository.entity.User;
-
 
 @RestController
 @RequestMapping("/api/v1/users")
 public class UserController {
 
-    private UserBusiness userBusiness;
+    private UserService userBusiness;
     private UserRepository userRepository;
 
     public UserController(
-            UserBusiness userBusiness,
+            UserService userBusiness,
             UserRepository userRepository
         ) {
         this.userBusiness = userBusiness;
