@@ -15,9 +15,7 @@ public class IslandDomainService {
     public Island createIsland(NewIslandDTO newIslandDTO) {
         Island island = new Island();
 
-        island.setDescription(newIslandDTO.description());
         island.setDisposition(newIslandDTO.disposition());
-        island.setWorkstations(newIslandDTO.workstations());
 
         return island;
     }

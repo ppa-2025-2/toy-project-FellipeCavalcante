@@ -1,99 +1,57 @@
 package com.example.demo.repository.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "workstations")
 public class Workstation extends BaseEntity {
 
     @Id
-    @Column(nullable = false)
+    @Column(length = 10)
     private String id;
 
-    @Column(nullable = false)
-    private String specs;
-
-    @ManyToOne
-    @JoinColumn(name = "island_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "island_id", nullable = false)
     private Island island;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
-    public User getUser() {
-        return user;
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String specs;
+
+    public boolean estaDisponivel() {
+        return this.user == null;
     }
 
-    public void setUser(User user) {
+    public boolean estaOcupada() {
+        return !estaDisponivel();
+    }
+
+    public void alocarUsuario(User user) {
+        if (!estaDisponivel()) {
+            throw new IllegalStateException("Workstation já está ocupada");
+        }
         this.user = user;
+        this.setUpdatedAt(LocalDateTime.now());
     }
 
-    public String getId() {
-        return id;
+    public void desalocarUsuario() {
+        this.user = null;
+        this.setUpdatedAt(LocalDateTime.now());
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    public String getSpecs() {
-        return specs;
-    }
+    public Island getIsland() { return island; }
+    public void setIsland(Island island) { this.island = island; }
 
-    public void setSpecs(String specs) {
-        this.specs = specs;
-    }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
-    public Island getIsland() {
-        return island;
-    }
-
-    public void setIsland(Island island) {
-        this.island = island;
-    }
-
-    @Override
-    public String toString() {
-        return "Workstation [createdAt=" + createdAt
-                + ", updatedAt=" + updatedAt
-                + ", id=" + id
-                + ", specs=" + specs
-                + ", island=" + island
-                + "]";
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((id == null) ? 0 : id.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (getClass() != obj.getClass())
-            return false;
-        Workstation other = (Workstation) obj;
-        if (id == null) {
-            if (other.id != null)
-                return false;
-        } else if (!id.equals(other.id))
-            return false;
-        return true;
-    }
-
-    // equals e o hashCode
-    // CTRL+P, CTRL+SHIFT+P, CTRL+ESPAÇO, CTRL+. (code assist)
-
+    public String getSpecs() { return specs; }
+    public void setSpecs(String specs) { this.specs = specs; }
 }

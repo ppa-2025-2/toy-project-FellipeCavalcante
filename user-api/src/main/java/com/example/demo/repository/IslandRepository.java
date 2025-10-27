@@ -13,15 +13,17 @@ public interface IslandRepository
 
     List<Island> findByDisposition(Disposition disposition);
 
-    /*
-     * GROUP BY w
-     * HAVING w.user IS NULL
-     */
     @Query(value = """
             SELECT i 
             FROM Island i JOIN i.workstations w
             WHERE w.user IS NULL
             """)
     List<Island> findIslandWithAvailableWorkstations();
+
+    @Query("SELECT DISTINCT i FROM Island i LEFT JOIN FETCH i.workstations w WHERE w.user IS NULL")
+    List<Island> findByWorkstationsUserIsNull();
+
+    @Query("SELECT DISTINCT i FROM Island i LEFT JOIN FETCH i.workstations")
+    List<Island> findAllWithWorkstations();
 
 }

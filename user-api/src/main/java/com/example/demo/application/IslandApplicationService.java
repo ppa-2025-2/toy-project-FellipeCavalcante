@@ -1,8 +1,6 @@
 package com.example.demo.application;
 
 import com.example.demo.controller.dto.NewIslandDTO;
-import com.example.demo.domain.IslandDomainService;
-import com.example.demo.domain.exceptions.NotFoundException;
 import com.example.demo.repository.IslandRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.repository.entity.Island;
@@ -10,42 +8,44 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 
 @Service
 public class IslandApplicationService {
     private final IslandRepository islandRepository;
     private final UserRepository userRepository;
-    private final IslandDomainService islandDomainService;
 
-    public IslandApplicationService(IslandRepository islandRepository, UserRepository userRepository, IslandDomainService islandDomainService) {
+    public IslandApplicationService(IslandRepository islandRepository, UserRepository userRepository) {
         this.islandRepository = islandRepository;
         this.userRepository = userRepository;
-        this.islandDomainService = islandDomainService;
     }
 
     public Island create(@Valid NewIslandDTO newIslandDTO) {
-        var island = islandDomainService.createIsland(newIslandDTO);
+        Island island = new Island();
+        island.setDisposition(newIslandDTO.disposition());
+        island.setDescription(newIslandDTO.description());
 
         return islandRepository.save(island);
     }
 
-
     @Transactional
     public void alocarWorkstationDisponivel(Integer userId) {
-
         final var user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException());
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
-        final var islands = islandRepository.findIslandWithAvailableWorkstations();
+        final List<Island> islands = islandRepository.findByWorkstationsUserIsNull();
 
         if (islands.isEmpty()) {
             throw new IllegalStateException("Nenhuma workstation disponível.");
         }
 
-        Island freeIsland = islandDomainService.selecionarIslandParaAlocacao(islands);
+        Island islandEscolhida = Island.selecionarMelhorIsland(islands);
+        islandEscolhida.alocarUsuario(user);
 
-        islandDomainService.alocarUsuarioNaIsland(freeIsland, user);
+        islandRepository.save(islandEscolhida);
+    }
 
-        islandRepository.save(freeIsland);
+    public List<Island> listarIslandsComDisponibilidade() {
+        return islandRepository.findAllWithWorkstations();
     }
 }

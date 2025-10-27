@@ -1,120 +1,102 @@
 package com.example.demo.repository.entity;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
-
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import java.util.*;
 
 @Entity
 @Table(name = "islands")
 public class Island extends BaseEntity {
 
     public enum Disposition {
-        PAIR(2), // 0
-        TRIANGLE(3), // 1
-        SQUARE(4), // 2
-        RECTANGLE(6), // 3
-        CIRCULAR(8); // 4
+        PAIR(2),
+        TRIANGLE(3),
+        SQUARE(4),
+        RECTANGULAR(6),
+        CIRCULAR(8);
 
         private final int placements;
-
-        public int getPlacements() {
-            return placements;
-        }
-
-        Disposition(int placements) {
-            this.placements = placements;
-        }
+        Disposition(int placements) { this.placements = placements; }
+        public int getPlacements() { return placements; }
     }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    // @Column(nullable = false)
     private Long id;
 
-    @Column(name = "content", nullable = false)
-    private String description;
-
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     private Disposition disposition;
 
-    @OneToMany(mappedBy = "island",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY,
-            orphanRemoval = true)
+    @Column(name = "content", nullable = false) // Mapeia description para coluna content
+    private String description;
+
+    @OneToMany(mappedBy = "island", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Workstation> workstations = new HashSet<>();
 
-    public void removeWorkstations(Predicate<Workstation> predicate) {
-        this.workstations.removeIf(predicate);
+    // ====== Construtores ======
+    public Island() {
+        this.createdAt = java.time.LocalDateTime.now();
+        this.updatedAt = java.time.LocalDateTime.now();
     }
 
-    public Set<Workstation> getWorkstations() {
-        return workstations;
-    }
-
-    public void setWorkstations(Set<Workstation> workstations) {
-        this.workstations = workstations;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
+    public Island(Disposition disposition, String description) {
+        this();
+        this.disposition = disposition;
         this.description = description;
     }
 
-    public Disposition getDisposition() {
-        return disposition;
+    // ====== Lógica de domínio ======
+    public static Island selecionarMelhorIsland(List<Island> islands) {
+        if (islands == null || islands.isEmpty()) {
+            throw new IllegalArgumentException("Lista de ilhas vazia");
+        }
+
+        return islands.stream()
+                .sorted(Comparator.comparingLong(Island::contarWorkstationsOcupadas)
+                        .thenComparing(Island::getId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Nenhuma ilha válida encontrada"));
     }
 
+    public long contarWorkstationsOcupadas() {
+        return this.workstations.stream()
+                .filter(Workstation::estaOcupada)
+                .count();
+    }
+
+    public void alocarUsuario(User user) {
+        Workstation workstationDisponivel = this.workstations.stream()
+                .filter(Workstation::estaDisponivel)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Nenhuma workstation disponível na ilha"));
+
+        workstationDisponivel.alocarUsuario(user);
+        this.updatedAt = java.time.LocalDateTime.now();
+    }
+
+    public boolean temWorkstationDisponivel() {
+        return this.workstations.stream()
+                .anyMatch(Workstation::estaDisponivel);
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public Disposition getDisposition() { return disposition; }
     public void setDisposition(Disposition disposition) {
         this.disposition = disposition;
+        this.updatedAt = java.time.LocalDateTime.now();
     }
 
-
-
-    @Override
-    public String toString() {
-        return "Island [id=" + id
-                + ", description=" + description
-                + ", disposition=" + disposition
-                + ", createdAt=" + createdAt
-                + ", updatedAt=" + updatedAt
-                + "]";
+    public String getDescription() { return description; }
+    public void setDescription(String description) {
+        this.description = description;
+        this.updatedAt = java.time.LocalDateTime.now();
     }
 
-    public Optional<Workstation> firstAvailableWorkstation() {
-        return this.workstations.stream()
-                .filter(w -> w.getUser() == null)
-                .findFirst();
+    public Set<Workstation> getWorkstations() { return workstations; }
+    public void setWorkstations(Set<Workstation> workstations) {
+        this.workstations = workstations;
+        this.updatedAt = java.time.LocalDateTime.now();
     }
-
-    public void assignUserToTheFirstWorkstationAvailable(User user) {
-        firstAvailableWorkstation()
-                .ifPresent(w -> w.setUser(user));
-    }
-
-
 }

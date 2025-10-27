@@ -1,39 +1,70 @@
-
 ### Get all users
-
-GET /api/v1/users HTTP/1.1
-Host: localhost:8080
+GET http://localhost:8080/api/v1/users
 Accept: application/json
 
-### Create a new User
 
-POST /api/v1/users HTTP/1.1
-Host: localhost:8080
+### Create a new User
+POST http://localhost:8080/api/v1/users
 Content-Type: application/json
 
 {
-    "email": "batata2@potato.com",
-    "password": "1234RT56",
-    "handle": "papas2",
-    "name": "Kartofel1",
-    "roles": [
-        "ROLE_USER"
-    ],
-    "company": "potato inc"
+  "email": "batata2@potato.com",
+  "password": "1234RT56",
+  "handle": "papas2",
+  "name": "Kartofel1",
+  "roles": [
+    "ROLE_USER"
+  ],
+  "company": "potato inc"
 }
 
-### Post an invalid user
 
-POST /api/v1/users HTTP/1.1
-Host: localhost:8080
+### Post an invalid user (missing email)
+POST http://localhost:8080/api/v1/users
 Content-Type: application/json
 
 {
-    "password": "1234RT56",
-    "handle": "papas",
-    "name": "Kartofel",
-    "roles": [
-        "ROLE_USER"
-    ],
-    "company": "potato inc"
+  "password": "1234RT56",
+  "handle": "papas",
+  "name": "Kartofel",
+  "roles": [
+    "ROLE_USER"
+  ],
+  "company": "potato inc"
+}
+
+### Criar uma nova ilha
+POST http://localhost:8080/api/v1/islands
+Content-Type: application/json
+
+{
+  "disposition": "SQUARE",
+  "description": "Ilha de desenvolvimento A"
+}
+
+### Listar todas as ilhas
+GET http://localhost:8080/api/v1/islands
+
+### Alocar workstation para usuário
+POST http://localhost:8080/api/v1/islands/allocate/1
+
+### Tentar alocar workstation para usuário inexistente
+POST http://localhost:8080/api/v1/islands/allocate/999
+
+### Criar ilha com disposição diferente
+POST http://localhost:8080/api/v1/islands
+Content-Type: application/json
+
+{
+  "disposition": "PAIR",
+  "content": "Ilha de pair programming"
+}
+
+### Criar ilha circular
+POST http://localhost:8080/api/v1/islands
+Content-Type: application/json
+
+{
+  "disposition": "CIRCULAR",
+  "content": "Ilha de reuniões"
 }
